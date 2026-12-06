@@ -202,6 +202,8 @@
             margin-bottom: 0;
         }
 
+        #custom-duration { grid-column: 1 / -1; }
+
         .duration-button.selected { background: #fff; color: #212529; border-color: #fff; box-shadow: 0 0 0 .2rem rgba(255,255,255,.2); }
         .custom-timer { margin: 1rem auto 0; }
         .custom-timer-controls { display: flex; justify-content: center; align-items: end; gap: 1rem; }
@@ -211,8 +213,24 @@
         .timer-option-menu { min-width: 4rem !important; width: 4rem; max-height: 45vh; overflow-y: auto; padding: .25rem; background: #343a40; }
         .timer-option-menu .dropdown-item { color: #fff; text-align: center; padding: .35rem .5rem; }
         .timer-option-menu .dropdown-item:hover, .timer-option-menu .dropdown-item:focus { color: #212529; }
+        .difficulty-options {
+            display: grid;
+            gap: .75rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+        .difficulty-button {
+            display: grid;
+            gap: .2rem;
+            padding: .65rem 1rem;
+            line-height: 1.25;
+        }
+        .difficulty-button strong { font-size: 1.35rem; }
+        .difficulty-button span { font-size: .95rem; }
+        .difficulty-note { max-width: 36rem; margin: 1rem auto 0; }
+
         .timer-navigation { display: flex; justify-content: center; gap: 1rem; margin: 2rem auto 0; }
-        #guesser-navigation .flow-nav-button, #round-duration .flow-nav-button {
+        #guesser-navigation .flow-nav-button, #round-difficulty .flow-nav-button, #round-duration .flow-nav-button {
             box-sizing: border-box;
             width: min(10rem, 42vw);
             min-width: 0;
@@ -562,7 +580,7 @@
         #guesser-name { min-height: 4rem; padding: .75rem 1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
         #previous-guessers { gap: .75rem !important; margin: 1.5rem 0 !important; }
         #previous-guessers .btn { min-height: 3rem; padding: .5rem 1.25rem; font-size: 1.15rem; }
-        #continue-to-duration { min-height: 4rem; padding: .75rem 2rem; font-size: 1.5rem; }
+        #continue-to-difficulty { min-height: 4rem; padding: .75rem 2rem; font-size: 1.5rem; }
         .guesser-navigation { display: flex; justify-content: center; align-items: stretch; gap: 1rem; margin-top: 2rem; }
         #round-duration .screen-back { display: block; margin: 1.5rem auto 0; }
         @media (max-width: 575px) { .session-panels, .history-filters { grid-template-columns: 1fr; } }
@@ -626,21 +644,37 @@
                 <div id="previous-guessers" class="d-flex flex-wrap justify-content-center gap-2 my-3"></div>
                 <div id="guesser-navigation" class="guesser-navigation">
                     <button id="back-to-category" type="button" class="btn btn-warning screen-back flow-nav-button">← Späť</button>
-                    <button id="continue-to-duration" class="btn btn-primary btn-lg flow-nav-button">Pokračovať</button>
+                    <button id="continue-to-difficulty" class="btn btn-primary btn-lg flow-nav-button">Pokračovať</button>
                 </div>
+            </div>
+        </div>
+
+        <div id="round-difficulty" class="text-center" style="display: none;">
+            <h1 class="display-4">Zvoľte náročnosť</h1>
+            <div class="difficulty-options">
+                <button class="btn btn-outline-light difficulty-button" type="button" data-level="1"><strong>Úroveň 1</strong><span>100 % ľahké</span></button>
+                <button class="btn btn-outline-light difficulty-button" type="button" data-level="2"><strong>Úroveň 2</strong><span>50 % ľahké · 50 % stredné</span></button>
+                <button class="btn btn-outline-light difficulty-button" type="button" data-level="3"><strong>Úroveň 3</strong><span>25 % ľahké · 50 % stredné · 25 % náročné</span></button>
+                <button class="btn btn-outline-light difficulty-button" type="button" data-level="4"><strong>Úroveň 4</strong><span>50 % stredné · 50 % náročné</span></button>
+                <button class="btn btn-outline-light difficulty-button" type="button" data-level="5"><strong>Úroveň 5</strong><span>100 % náročné</span></button>
+            </div>
+            <p class="difficulty-note">Ak sa slová z niektorej skupiny minú, hra siahne po najľahších zostávajúcich slovách.</p>
+            <div class="timer-navigation">
+                <button id="difficulty-back-to-guesser" type="button" class="btn btn-warning flow-nav-button">← Späť</button>
             </div>
         </div>
 
         <div id="round-duration" class="text-center" style="display: none;">
             <h1 class="display-4">Zvoľte dĺžku hry</h1>
+            <p id="selected-difficulty-summary" class="mb-3"></p>
             <div class="duration-grid">
-                <button class="btn btn-outline-light duration-button" data-time="30">30s</button>
-                <button class="btn btn-outline-light duration-button" data-time="60">1m</button>
-                <button class="btn btn-outline-light duration-button" data-time="120">2m</button>
-                <button class="btn btn-outline-light duration-button" data-time="300">5m</button>
+                <button class="btn btn-outline-light duration-button" data-time="30" aria-pressed="false">30s</button>
+                <button class="btn btn-outline-light duration-button" data-time="60" aria-pressed="false">1m</button>
+                <button class="btn btn-outline-light duration-button" data-time="120" aria-pressed="false">2m</button>
+                <button class="btn btn-outline-light duration-button" data-time="300" aria-pressed="false">5m</button>
+                <button id="custom-duration" type="button" class="btn btn-outline-light duration-button" aria-pressed="false" aria-expanded="false" aria-controls="custom-timer">Vlastný čas</button>
             </div>
-            <div class="custom-timer">
-                <h2 class="h5 mb-2">Vlastný čas</h2>
+            <div id="custom-timer" class="custom-timer" hidden>
                 <div class="custom-timer-controls">
                     <div class="timer-picker dropdown">
                         <span>Minúty</span>
@@ -657,6 +691,16 @@
                             <button class="dropdown-item minute-option" type="button" data-value="8">8</button>
                             <button class="dropdown-item minute-option" type="button" data-value="9">9</button>
                             <button class="dropdown-item minute-option" type="button" data-value="10">10</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="11">11</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="12">12</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="13">13</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="14">14</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="15">15</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="16">16</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="17">17</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="18">18</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="19">19</button>
+                            <button class="dropdown-item minute-option" type="button" data-value="20">20</button>
                         </div>
                     </div>
                     <div class="timer-picker dropdown">
@@ -672,7 +716,7 @@
                 </div>
             </div>
             <div class="timer-navigation">
-                <button id="back-to-guesser" type="button" class="btn btn-warning flow-nav-button">← Späť</button>
+                <button id="back-to-difficulty" type="button" class="btn btn-warning flow-nav-button">← Späť</button>
                 <button id="start-selected-game" type="button" class="btn btn-primary flow-nav-button" disabled>Pokračovať</button>
             </div>
         </div>

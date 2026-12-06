@@ -12,6 +12,7 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
     const makeElement = () => {
         const classes = new Set();
         const listeners = {};
+        const attributes = new Map();
         return {
             children: [], style: { setProperty() {} }, textContent: '', hidden: false,
             classList: {
@@ -19,7 +20,9 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
                 contains: name => classes.has(name),
                 toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name)
             },
-            setAttribute() {}, scrollIntoView() {}, appendChild(child) { this.children.push(child); },
+            setAttribute(name, value) { attributes.set(name, value); },
+            getAttribute(name) { return attributes.get(name) ?? null; },
+            scrollIntoView() {}, appendChild(child) { this.children.push(child); },
             addEventListener(name, fn) { listeners[name] = fn; },
             fire(name) { if (listeners[name]) listeners[name](); }
         };
@@ -28,6 +31,15 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
         if (!elements.has(id)) elements.set(id, makeElement());
         return elements.get(id);
     };
+    const timerOptions = {
+        '.difficulty-button[data-level]': [['difficulty-one', 'data-level', '1'], ['difficulty-five', 'data-level', '5']],
+        '.duration-button[data-time]': [['preset-five-minutes', 'data-time', '300']],
+        '.minute-option': [['minute-twenty', 'data-value', '20']],
+        '.second-option': [['second-fifteen', 'data-value', '15']]
+    };
+    for (const options of Object.values(timerOptions)) {
+        for (const [id, name, value] of options) element(id).setAttribute(name, value);
+    }
     let now = 1000;
     let tick;
     const modal = {
@@ -54,7 +66,8 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
             };
         },
         document: {
-            getElementById: element, createElement: makeElement, querySelectorAll: () => [],
+            getElementById: element, createElement: makeElement,
+            querySelectorAll: selector => (timerOptions[selector] || []).map(([id]) => element(id)),
             body: makeElement(), documentElement: makeElement()
         },
         window: { addEventListener() {}, scrollTo() {}, innerHeight: 375, scrollY: 0,
@@ -87,6 +100,15 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
         assert.strictEqual(new Set(keys).size, entries.length, `Duplicate words in ${category}`);
         assert(entries.every(word => word === word.trim() && word === word.normalize('NFC')));
     }
+    const difficulties = readJson('word_difficulty.json');
+    const levels = new Set(['ľahké', 'stredné', 'náročné']);
+    for (const word of words) {
+        assert(Object.hasOwn(descriptions, word), 'Missing description: ' + word);
+        assert(levels.has(difficulties[word]), 'Missing or invalid difficulty: ' + word);
+    }
+    for (const word of Object.keys(difficulties)) {
+        assert(words.has(word), 'Difficulty has no matching word: ' + word);
+    }
     for (const word of Object.keys(readJson('words_metadata.json'))) {
         assert(words.has(word), `Metadata has no matching word: ${word}`);
     }
@@ -97,9 +119,70 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
         assert(new URL(entry.source).protocol === 'https:');
     }
 
+    const timer = await createGame();
+    const custom = timer.element('custom-duration');
+    const preset = timer.element('preset-five-minutes');
+    const customControls = timer.element('custom-timer');
+    const start = timer.element('start-selected-game');
+    timer.eval("selectCategory('Zvieratá')");
+    timer.element('continue-to-difficulty').fire('click');
+    assert.strictEqual(timer.element('round-difficulty').style.display, 'block');
+    timer.element('difficulty-five').fire('click');
+    assert.strictEqual(timer.element('round-duration').style.display, 'block');
+    timer.element('back-to-difficulty').fire('click');
+    assert.strictEqual(timer.element('round-difficulty').style.display, 'block');
+    timer.element('difficulty-back-to-guesser').fire('click');
+    assert.strictEqual(timer.element('guesser-selection').style.display, 'block');
+    timer.element('continue-to-difficulty').fire('click');
+    timer.element('difficulty-one').fire('click');
+    assert.strictEqual(timer.element('selected-difficulty-summary').textContent, 'Náročnosť: úroveň 1');
+    assert(customControls.hidden);
+    custom.fire('click');
+    assert(custom.classList.contains('selected'));
+    assert.strictEqual(custom.getAttribute('aria-expanded'), 'true');
+    assert(!customControls.hidden && start.disabled);
+    timer.element('minute-twenty').fire('click');
+    timer.element('second-fifteen').fire('click');
+    assert(!start.disabled);
+    preset.fire('click');
+    assert(preset.classList.contains('selected') && !custom.classList.contains('selected'));
+    assert(customControls.hidden);
+    assert.strictEqual(timer.eval('selectedDuration'), 300);
+    custom.fire('click');
+    assert(custom.classList.contains('selected') && !preset.classList.contains('selected'));
+    assert.strictEqual(custom.getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(preset.getAttribute('aria-pressed'), 'false');
+    start.fire('click');
+    assert.strictEqual(timer.eval('remainingTime'), 1215);
+    assert.strictEqual(difficulties[timer.element('word-display').textContent], 'ľahké');
+    const firstCard = timer.element('word-display').textContent;
+    timer.advance(1215000);
+    timer.tick();
+    timer.element('replay-button').fire('click');
+    assert.strictEqual(timer.eval('selectedDifficulty'), 1);
+    assert.strictEqual(difficulties[timer.element('word-display').textContent], 'ľahké');
+    assert.notStrictEqual(timer.element('word-display').textContent, firstCard);
+
+    const ratios = await createGame();
+    const ratedCards = {};
+    for (const kind of levels) {
+        for (let i = 0; i < 12; i++) ratedCards[kind + i] = kind;
+    }
+    ratios.eval('wordDifficulty = ' + JSON.stringify(ratedCards));
+    for (const [index, counts] of [[4, 0, 0], [2, 2, 0], [1, 2, 1], [0, 2, 2], [0, 0, 4]].entries()) {
+        const deck = ratios.eval('orderWordsByDifficulty(Object.keys(wordDifficulty), difficultyPatterns[' + index + '])');
+        assert.strictEqual(new Set(deck).size, Object.keys(ratedCards).length);
+        for (let offset = 0; offset < 12; offset += 4) {
+            const block = deck.slice(offset, offset + 4);
+            assert.deepStrictEqual([...levels].map(kind => block.filter(word => ratedCards[word] === kind).length), counts);
+        }
+    }
+    const fallback = ratios.eval("orderWordsByDifficulty(['stredné0', 'ľahké0', 'náročné0', 'ľahké1'], difficultyPatterns[4])");
+    assert.deepStrictEqual(Array.from(fallback, word => ratedCards[word]), ['náročné', 'ľahké', 'ľahké', 'stredné']);
+
     const game = await createGame();
     assert(game.element('categories').children.length > 0);
-    game.start();
+    game.start(['Franz Kafka', 'testovacie heslo bez popisu', 'mačka']);
     assert.strictEqual(game.element('word-description').textContent, descriptions['Franz Kafka'].description);
     assert.strictEqual(game.element('word-description').hidden, false);
     game.element('correct-button').fire('click');
@@ -217,5 +300,5 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
     }
     const missingWords = await createGame({ 'data/words.json': 'http' });
     assert(missingWords.element('categories').textContent.includes('nepodarilo'));
-    console.log(`Passed: ${Object.keys(descriptions).length} descriptions, clean data, session repeats/reset/storage, scoring, deadlines, modal transitions, restart, optional loading failures.`);
+    console.log(`Passed: ${Object.keys(descriptions).length} descriptions, clean data, session repeats/reset/storage, scoring, difficulty ratios and fallback, deadlines, modal transitions, restart, optional loading failures.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -2,7 +2,6 @@ let categories = [];
 let allWords = {};
 let words = [];
 let currentCategory = '';
-let currentWordIndex = 0;
 let timerInterval;
 let remainingTime = 0;
 let correctGuesses = 0;
@@ -14,6 +13,16 @@ let audioContext;
 let lastWarningSecond = null;
 let wordMetadata = {};
 let wordDescriptions = {};
+let wordDifficulty = {};
+let selectedDifficulty = 0;
+const difficultyBuckets = ['ľahké', 'stredné', 'náročné'];
+const difficultyPatterns = [
+    [0],
+    [0, 1],
+    [0, 1, 1, 2],
+    [1, 2],
+    [2]
+];
 let roundActive = false;
 const sessionStorageKey = 'hadaj-slova-used-v1';
 const resultsStorageKey = 'hadaj-slova-results-v1';
@@ -198,12 +207,14 @@ const categoryEmojis = {
 Promise.all([
     loadJson('data/words.json'),
     loadOptionalJson('data/words_metadata.json'),
-    loadOptionalJson('data/word_descriptions.json')
-]).then(([data, metadata, descriptions]) => {
+    loadOptionalJson('data/word_descriptions.json'),
+    loadJson('data/word_difficulty.json')
+]).then(([data, metadata, descriptions, difficulty]) => {
         categories = Object.keys(data); // Infer categories from keys
         allWords = data; // Save all words data
         wordMetadata = metadata;
         wordDescriptions = descriptions;
+        wordDifficulty = difficulty;
         restoreSession();
         restoreResults();
         renderPreviousGuessers();
@@ -274,10 +285,10 @@ function displayCategories() {
 
 function selectCategory(category) {
     currentCategory = category;
+    selectedDifficulty = 0;
     selectedDuration = 0;
     durationSelectionType = '';
-    document.querySelectorAll('.duration-button').forEach(button => button.classList.remove('selected'));
-    document.getElementById('start-selected-game').disabled = true;
+    updateTimerSelection();
     applyTheme(category);
     loadWords(category);
     if (!words.length) {
@@ -305,7 +316,7 @@ function renderPreviousGuessers() {
     });
 }
 
-document.getElementById('continue-to-duration').addEventListener('click', () => {
+document.getElementById('continue-to-difficulty').addEventListener('click', () => {
     currentGuesser = String(document.getElementById('guesser-name').value || '').trim().slice(0, 20) || '—';
     if (currentGuesser !== '—') {
         guessers = [currentGuesser, ...guessers.filter(name => name !== currentGuesser)].slice(0, 50);
@@ -313,7 +324,20 @@ document.getElementById('continue-to-duration').addEventListener('click', () => 
         renderPreviousGuessers();
     }
     document.getElementById('guesser-selection').style.display = 'none';
-    document.getElementById('round-duration').style.display = 'block';
+    document.getElementById('round-difficulty').style.display = 'block';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(updateScrollHint);
+});
+
+document.querySelectorAll('.difficulty-button[data-level]').forEach(button => {
+    button.addEventListener('click', () => {
+        selectedDifficulty = Number(button.getAttribute('data-level'));
+        document.getElementById('selected-difficulty-summary').textContent = 'Náročnosť: úroveň ' + selectedDifficulty;
+        document.getElementById('round-difficulty').style.display = 'none';
+        document.getElementById('round-duration').style.display = 'block';
+        window.scrollTo(0, 0);
+        requestAnimationFrame(updateScrollHint);
+    });
 });
 
 document.getElementById('back-to-category').addEventListener('click', () => {
@@ -323,16 +347,47 @@ document.getElementById('back-to-category').addEventListener('click', () => {
     requestAnimationFrame(updateScrollHint);
 });
 
-document.getElementById('back-to-guesser').addEventListener('click', () => {
-    document.getElementById('round-duration').style.display = 'none';
+document.getElementById('difficulty-back-to-guesser').addEventListener('click', () => {
+    document.getElementById('round-difficulty').style.display = 'none';
     document.getElementById('guesser-selection').style.display = 'block';
     window.scrollTo(0, 0);
     requestAnimationFrame(updateScrollHint);
 });
 
-function loadWords(category) {
+document.getElementById('back-to-difficulty').addEventListener('click', () => {
+    document.getElementById('round-duration').style.display = 'none';
+    document.getElementById('round-difficulty').style.display = 'block';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(updateScrollHint);
+});
+
+function loadWords(category, level = 0) {
     const candidates = category === 'Všetko' ? sessionWordPool() : (allWords[category] || []);
     words = uniqueWords(candidates).filter(word => !usedWords.has(wordKey(word)));
+    if (level) words = orderWordsByDifficulty(words, difficultyPatterns[level - 1]);
+}
+
+function shuffle(items) {
+    for (let index = items.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [items[index], items[other]] = [items[other], items[index]];
+    }
+    return items;
+}
+
+function orderWordsByDifficulty(candidates, pattern) {
+    const buckets = difficultyBuckets.map(difficulty =>
+        shuffle(candidates.filter(word => (wordDifficulty[word] ?? 'stredné') === difficulty)));
+    const deck = [];
+    while (buckets.some(bucket => bucket.length)) {
+        for (const index of shuffle([...pattern])) {
+            // If the requested type is exhausted, use the easiest type that still has cards.
+            const bucket = buckets[index].length ? buckets[index] : buckets.find(group => group.length);
+            if (!bucket) return deck;
+            deck.push(bucket.pop());
+        }
+    }
+    return deck;
 }
 
 function startGame(duration) {
@@ -373,7 +428,7 @@ function formatWord(word) {
 function displayNextWord() {
     words = words.filter(word => !usedWords.has(wordKey(word)));
     if (words.length > 0) {
-        currentWordIndex = Math.floor(Math.random() * words.length);
+        const currentWordIndex = selectedDifficulty ? 0 : Math.floor(Math.random() * words.length);
         const word = String(words[currentWordIndex]);
         const wordDisplay = document.getElementById('word-display');
         const formattedWord = formatWord(word);
@@ -642,13 +697,21 @@ function canRecordGuess() {
 }
 
 function updateTimerSelection() {
-    document.querySelectorAll('.duration-button').forEach(button => {
-        button.classList.toggle('selected', durationSelectionType === 'preset' && Number(button.getAttribute('data-time')) === selectedDuration);
+    document.querySelectorAll('.duration-button[data-time]').forEach(button => {
+        const selected = durationSelectionType === 'preset' && Number(button.getAttribute('data-time')) === selectedDuration;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
     });
+    const customSelected = durationSelectionType === 'custom';
+    const customButton = document.getElementById('custom-duration');
+    customButton.classList.toggle('selected', customSelected);
+    customButton.setAttribute('aria-pressed', String(customSelected));
+    customButton.setAttribute('aria-expanded', String(customSelected));
+    document.getElementById('custom-timer').hidden = !customSelected;
     document.getElementById('start-selected-game').disabled = selectedDuration <= 0;
 }
 
-document.querySelectorAll('.duration-button').forEach(button => {
+document.querySelectorAll('.duration-button[data-time]').forEach(button => {
     button.addEventListener('click', () => {
         selectedDuration = Number(button.getAttribute('data-time'));
         durationSelectionType = 'preset';
@@ -662,6 +725,8 @@ function selectCustomTimer() {
     updateTimerSelection();
 }
 
+document.getElementById('custom-duration').addEventListener('click', selectCustomTimer);
+
 document.querySelectorAll('.minute-option').forEach(button => button.addEventListener('click', () => {
     customMinutes = Number(button.getAttribute('data-value'));
     document.getElementById('minutes-picker').textContent = String(customMinutes);
@@ -673,7 +738,9 @@ document.querySelectorAll('.second-option').forEach(button => button.addEventLis
     selectCustomTimer();
 }));
 document.getElementById('start-selected-game').addEventListener('click', () => {
-    if (selectedDuration > 0) startGame(selectedDuration);
+    if (selectedDuration <= 0 || !selectedDifficulty) return;
+    loadWords(currentCategory, selectedDifficulty);
+    startGame(selectedDuration);
 });
 
 document.getElementById('incorrect-button').addEventListener('click', () => {
@@ -718,7 +785,7 @@ document.getElementById('ok-button').addEventListener('click', () => {
 
 document.getElementById('replay-button').addEventListener('click', () => {
     document.getElementById('end-screen').style.display = 'none';
-    loadWords(currentCategory);
+    loadWords(currentCategory, selectedDifficulty);
     if (!words.length) {
         document.getElementById('category-selection').style.display = 'block';
         document.getElementById('session-message').textContent =

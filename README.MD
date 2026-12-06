@@ -14,7 +14,7 @@ Potom otvorte `http://localhost:8000`.
 
 ## Ako hrať
 
-Hráči si sami určia, kto vidí slovo, kto háda a kto dáva nápovedy. V hre si možno vybrať kategóriu, meno hádajúceho a dĺžku kola. K dispozícii sú prednastavené časy aj vlastný čas od 0 do 10 minút s voľbou sekúnd po 15 sekundách.
+Hráči si sami určia, kto vidí slovo, kto háda a kto dáva nápovedy. V hre si možno vybrať kategóriu, meno hádajúceho, náročnosť a dĺžku kola. K dispozícii sú prednastavené časy aj vlastný čas od 0 do 20 minút s voľbou sekúnd po 15 sekundách.
 
 Pravidlá si prispôsobte podľa seba. Ako bežné pravidlá odporúčame:
 
@@ -22,7 +22,7 @@ Pravidlá si prispôsobte podľa seba. Ako bežné pravidlá odporúčame:
 - Nepomáhajte si prvým písmenom, hláskovaním ani tým, že sa slovo „začína ako“ iné slovo.
 - Keď sa zaseknete, slovo preskočte a skúste ďalšie.
 
-Počas kola možno zapnúť alebo vypnúť zvukové a vizuálne efekty. Po skončení sa zobrazí skóre, poradie v skupinách s rovnakým časom a kategóriou a rekapitulácia slov vrátane výsledku a času stráveného pri každom slove. Tlačidlo na rýchle opakovanie spustí ďalšie kolo s rovnakou kategóriou, menom a časom.
+Počas kola možno zapnúť alebo vypnúť zvukové a vizuálne efekty. Po skončení sa zobrazí skóre, poradie v skupinách s rovnakým časom a kategóriou a rekapitulácia slov vrátane výsledku a času stráveného pri každom slove. Tlačidlo na rýchle opakovanie spustí ďalšie kolo s rovnakou kategóriou, menom, náročnosťou a časom.
 
 ## Výsledky a uložené slová
 
@@ -32,7 +32,7 @@ Zobrazené slová sa ukladajú osobitne v `sessionStorage` a v rámci série sa 
 
 ## Vysvetlenia slov
 
-Mnohé slová majú krátke vysvetlenie, ktoré sa zobrazí pod slovom ako dodatočná informácia alebo nápoveda. Vysvetlenia sú v `data/word_descriptions.json`; kľúč musí presne zodpovedať slovu v `data/words.json` vrátane diakritiky a veľkých písmen. Jedno vysvetlenie sa používa vo všetkých kategóriách, v ktorých sa dané slovo nachádza.
+Každé slovo má krátke vysvetlenie, ktoré sa počas kola automaticky zobrazí pod slovom ako dodatočná informácia alebo nápoveda. Vysvetlenia sú v `data/word_descriptions.json`; kľúč musí presne zodpovedať slovu v `data/words.json` vrátane diakritiky a veľkých písmen. Jedno vysvetlenie sa používa vo všetkých kategóriách, v ktorých sa dané slovo nachádza.
 
 ```json
 {
@@ -45,6 +45,20 @@ Mnohé slová majú krátke vysvetlenie, ktoré sa zobrazí pod slovom ako dodat
 
 Vysvetlenie má byť krátka slovenská veta (najviac 160 znakov), napísaná vlastnými slovami a overená podľa uvedeného zdroja. Uprednostňujte stabilné fakty a jeden rozpoznateľný detail. Pri nejednoznačných názvoch najprv overte, čo označujú. Odkaz na zdroj slúži na údržbu dát; hra počas kola nenačítava externé stránky. Ak slovo vysvetlenie nemá alebo voliteľný súbor nie je dostupný, zobrazí sa iba slovo.
 
+## Náročnosť slov
+
+V `data/word_difficulty.json` má každé slovo jeden odhad náročnosti: `ľahké`, `stredné` alebo `náročné`. Zohľadnite, ako dobre môže slovenský hráč slovo poznať a ako ľahko sa dá odlíšiť od podobných hesiel. Úroveň platí vo všetkých kategóriách, v ktorých sa slovo nachádza. Pred kolom si hráči zvolia jednu z piatich úrovní.
+
+| Úroveň | Ľahké | Stredné | Náročné |
+| --- | ---: | ---: | ---: |
+| 1 | 100 % | 0 % | 0 % |
+| 2 | 50 % | 50 % | 0 % |
+| 3 | 25 % | 50 % | 25 % |
+| 4 | 0 % | 50 % | 50 % |
+| 5 | 0 % | 0 % | 100 % |
+
+Hra dodržiava zvolený pomer v celých skupinách po jednom, dvoch alebo štyroch slovách a v rámci každej skupiny ich poradie premieša. Keď požadovaná náročnosť už nemá nevidené slová, hra vezme slovo z najľahšej skupiny, v ktorej ešte niečo zostalo.
+
 ## Kontroly
 
 Bez inštalácie ďalších balíkov:
@@ -54,4 +68,4 @@ node --check script.js
 node tests/game.test.js
 ```
 
-Kontroly overujú slovník a vysvetlenia, neopakovanie slov medzi kategóriami, obnovenie a vynulovanie série, skórovanie, časový limit, zatvorenie dialógu pri konci kola a pokračovanie hry pri chybe načítania voliteľných dát alebo úložiska.
+Kontroly overujú slovník, úplnosť vysvetlení a náročnosti, neopakovanie slov medzi kategóriami, obnovenie a vynulovanie série, skórovanie, časový limit, zatvorenie dialógu pri konci kola a pokračovanie hry pri chybe načítania voliteľných dát alebo úložiska.
