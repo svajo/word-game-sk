@@ -15,6 +15,7 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
         const attributes = new Map();
         return {
             children: [], style: { setProperty() {} }, textContent: '', hidden: false,
+            set innerHTML(_) { this.children = []; },
             classList: {
                 add: name => classes.add(name), remove: name => classes.delete(name),
                 contains: name => classes.has(name),
@@ -71,6 +72,10 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
             body: makeElement(), documentElement: makeElement()
         },
         window: { addEventListener() {}, scrollTo() {}, innerHeight: 375, scrollY: 0,
+            localStorage: {
+                getItem(key) { if (storageBlocked) throw new Error('Blocked'); return storage.get(key) || null; },
+                setItem(key, value) { if (storageBlocked) throw new Error('Blocked'); storage.set(key, value); }
+            },
             sessionStorage: {
                 getItem(key) { if (storageBlocked) throw new Error('Blocked'); return storage.get(key) || null; },
                 setItem(key, value) { if (storageBlocked) throw new Error('Blocked'); storage.set(key, value); }
@@ -163,6 +168,39 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
     assert.strictEqual(difficulties[timer.element('word-display').textContent], 'ľahké');
     assert.notStrictEqual(timer.element('word-display').textContent, firstCard);
 
+    const storedResultsKey = 'hadaj-slova-results-v1';
+    const oldResult = { id: 'legacy', guesser: 'Eva', category: 'Zvieratá', duration: 30, correct: 12 };
+    const hardResult = { ...oldResult, id: 'hard', difficulty: 5 };
+    const sameLevel = { ...oldResult, id: 'easy', difficulty: 1, correct: 7 };
+    const historyStorage = new Map([[storedResultsKey, JSON.stringify([oldResult, hardResult, sameLevel])]]);
+    const history = await createGame({}, historyStorage);
+    history.eval("currentCategory = 'Zvieratá'; currentGuesser = 'Eva'; selectedDifficulty = 1;");
+    history.start(['pes']);
+    history.element('correct-button').fire('click');
+    const saved = JSON.parse(historyStorage.get(storedResultsKey));
+    assert.strictEqual(saved[0].difficulty, 1);
+    assert.deepStrictEqual(saved.slice(1), [oldResult, hardResult, sameLevel]);
+
+    const rank = history.element('result-rankings').children[1].children[1].children[0];
+    assert.deepStrictEqual(rank.children.slice(3).map(cell => cell.textContent), ['Úroveň 1', '2.', '2']);
+
+    const difficultyFilter = history.element('filter-difficulty');
+    const historyRows = history.element('history-rows');
+    history.element('history-modal').fire('show.bs.modal');
+    assert.deepStrictEqual(difficultyFilter.children.map(option => option.textContent), ['Bez úrovne', 'Úroveň 1', 'Úroveň 5']);
+    difficultyFilter.value = '0';
+    difficultyFilter.fire('change');
+    assert.strictEqual(historyRows.children[0].children[4].textContent, 'Bez úrovne');
+    assert.strictEqual(historyRows.children[1].children[0].colSpan, 9);
+    difficultyFilter.value = '5';
+    difficultyFilter.fire('change');
+    assert.strictEqual(historyRows.children[0].children[4].textContent, 'Úroveň 5');
+    assert.strictEqual(historyRows.children[1].children[0].colSpan, 9);
+    difficultyFilter.value = '1';
+    history.element('filter-category').value = 'Zvieratá';
+    difficultyFilter.fire('change');
+    assert.deepStrictEqual(historyRows.children.slice(0, 2).map(row => row.children[4].textContent), ['Úroveň 1', 'Úroveň 1']);
+
     const ratios = await createGame();
     const ratedCards = {};
     for (const kind of levels) {
@@ -194,6 +232,11 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
     assert.strictEqual(game.eval('totalGuesses'), 3);
     assert.strictEqual(game.eval('incorrectGuesses'), 1);
     assert.strictEqual(game.eval('skippedGuesses'), 1);
+    const recapRows = game.element('round-recap-rows').children;
+    assert.deepStrictEqual(recapRows.map(row => row.children[1].textContent),
+        [difficulties['Franz Kafka'], 'stredné', difficulties['mačka']]);
+    assert.deepStrictEqual(recapRows.map(row => row.children[2].textContent),
+        ['Správne', 'Nesprávne', 'Preskočené']);
     assert.strictEqual(game.eval('roundActive'), false);
     game.element('correct-button').fire('click');
     assert.strictEqual(game.eval('totalGuesses'), 3);
@@ -300,5 +343,5 @@ async function createGame(failures = {}, storage = new Map(), storageBlocked = f
     }
     const missingWords = await createGame({ 'data/words.json': 'http' });
     assert(missingWords.element('categories').textContent.includes('nepodarilo'));
-    console.log(`Passed: ${Object.keys(descriptions).length} descriptions, clean data, session repeats/reset/storage, scoring, difficulty ratios and fallback, deadlines, modal transitions, restart, optional loading failures.`);
+    console.log(`Passed: ${Object.keys(descriptions).length} descriptions, clean data, session repeats/reset/storage, scoring, history difficulty filters and rankings, difficulty ratios and fallback, deadlines, modal transitions, restart, optional loading failures.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

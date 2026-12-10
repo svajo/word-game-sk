@@ -22,11 +22,11 @@ Pravidlá si prispôsobte podľa seba. Ako bežné pravidlá odporúčame:
 - Nepomáhajte si prvým písmenom, hláskovaním ani tým, že sa slovo „začína ako“ iné slovo.
 - Keď sa zaseknete, slovo preskočte a skúste ďalšie.
 
-Počas kola možno zapnúť alebo vypnúť zvukové a vizuálne efekty. Po skončení sa zobrazí skóre, poradie v skupinách s rovnakým časom a kategóriou a rekapitulácia slov vrátane výsledku a času stráveného pri každom slove. Tlačidlo na rýchle opakovanie spustí ďalšie kolo s rovnakou kategóriou, menom, náročnosťou a časom.
+Počas kola možno zapnúť alebo vypnúť zvukové a vizuálne efekty. Po skončení sa zobrazí skóre, poradie medzi kolami s rovnakým časom a náročnosťou, aj v rámci kategórie a rekapitulácia s náročnosťou, výsledkom a časom pri každom slove. Tlačidlo na rýchle opakovanie spustí ďalšie kolo s rovnakou kategóriou, menom, náročnosťou a časom.
 
 ## Výsledky a uložené slová
 
-Výsledky dokončených kôl sa ukladajú v `localStorage` tohto prehliadača; história uchováva najviac 500 výsledkov. V okne výsledkov možno záznamy filtrovať, zoradiť a stránkovať po 10. Kolo ukončené tlačidlom **Skončiť hru** sa do histórie výsledkov neuloží.
+Výsledky dokončených kôl sa ukladajú v `localStorage` tohto prehliadača; história uchováva najviac 500 výsledkov. V okne výsledkov možno záznamy filtrovať, zoradiť a stránkovať po 10. Filter náročnosti zahŕňa aj staršie kolá označené „Bez úrovne“. Kolo ukončené tlačidlom **Skončiť hru** sa do histórie výsledkov neuloží.
 
 Zobrazené slová sa ukladajú osobitne v `sessionStorage` a v rámci série sa neopakujú ani po obnovení stránky. Platí to aj pre preskočené slová a slovo zobrazené pri konci kola. Po vyčerpaní kategórie treba vybrať inú alebo na úvodnej obrazovke povoliť opakovanie a vynulovať počítadlo. Používané mená hádajúcich a nastavenia zvuku a efektov sa takisto uchovávajú v tomto prehliadači.
 

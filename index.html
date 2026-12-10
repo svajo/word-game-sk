@@ -564,7 +564,7 @@
         }
         #history-table tbody tr:not(.history-placeholder) td:nth-child(5) { background-color: rgba(25, 135, 84, 0.18); }
         .history-pagination { position: sticky; bottom: -1rem; z-index: 2; padding: .75rem 0; background: #212529; }
-        .history-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+        .history-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
         @media (max-width: 991.98px) {
             #history-modal .modal-dialog { width: 100vw; max-width: none; height: 100dvh; margin: 0; }
             #history-modal .modal-content { height: 100%; border: 0; border-radius: 0; }
@@ -583,6 +583,7 @@
         #continue-to-difficulty { min-height: 4rem; padding: .75rem 2rem; font-size: 1.5rem; }
         .guesser-navigation { display: flex; justify-content: center; align-items: stretch; gap: 1rem; margin-top: 2rem; }
         #round-duration .screen-back { display: block; margin: 1.5rem auto 0; }
+        @media (max-width: 767px) { .history-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 575px) { .session-panels, .history-filters { grid-template-columns: 1fr; } }
         
     </style>
@@ -781,6 +782,7 @@
                             <label>Hádajúci<select id="filter-guesser" class="form-select"><option value="">Všetci</option></select></label>
                             <label>Kategória<select id="filter-category" class="form-select"><option value="">Všetky</option></select></label>
                             <label>Čas hry<select id="filter-duration" class="form-select"><option value="">Všetky</option></select></label>
+                            <label>Náročnosť<select id="filter-difficulty" class="form-select"><option value="">Všetky</option></select></label>
                         </div>
                         <div class="history-table-wrap">
                             <table id="history-table" class="table table-dark table-striped table-sm align-middle">
@@ -789,6 +791,7 @@
                                     <th><button class="btn btn-link p-0" data-sort="guesser">Hádajúci ↕</button></th>
                                     <th><button class="btn btn-link p-0" data-sort="category">Kategória ↕</button></th>
                                     <th><button class="btn btn-link p-0" data-sort="duration">Čas ↕</button></th>
+                                    <th><button class="btn btn-link p-0" data-sort="difficulty">Náročnosť ↕</button></th>
                                     <th><button class="btn btn-link p-0" data-sort="correct">Správne ↕</button></th>
                                     <th><button class="btn btn-link p-0" data-sort="incorrect">Nesprávne ↕</button></th>
                                     <th><button class="btn btn-link p-0" data-sort="skipped">Preskočené ↕</button></th>
@@ -855,7 +858,7 @@
                 <h2 id="round-recap-title" class="h4">Rekapitulácia kola</h2>
                 <div class="table-responsive">
                     <table class="table table-dark table-sm align-middle">
-                        <thead><tr><th scope="col">Slovo</th><th scope="col">Výsledok</th><th scope="col">Čas</th></tr></thead>
+                        <thead><tr><th scope="col">Slovo</th><th scope="col">Náročnosť</th><th scope="col">Výsledok</th><th scope="col">Čas</th></tr></thead>
                         <tbody id="round-recap-rows"></tbody>
                     </table>
                 </div>

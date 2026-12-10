@@ -375,9 +375,13 @@ function shuffle(items) {
     return items;
 }
 
+function cardDifficulty(word) {
+    return wordDifficulty[word] ?? 'stredné';
+}
+
 function orderWordsByDifficulty(candidates, pattern) {
     const buckets = difficultyBuckets.map(difficulty =>
-        shuffle(candidates.filter(word => (wordDifficulty[word] ?? 'stredné') === difficulty)));
+        shuffle(candidates.filter(word => cardDifficulty(word) === difficulty)));
     const deck = [];
     while (buckets.some(bucket => bucket.length)) {
         for (const index of shuffle([...pattern])) {
@@ -436,7 +440,7 @@ function displayNextWord() {
         wordDisplay.classList.toggle('long-word', formattedWord.length > 28);
         wordDisplay.classList.toggle('very-long-word', formattedWord.length > 45);
         fitWordToSingleLine(wordDisplay);
-        activeRecapWord = { word: formattedWord, startedAt: Date.now() };
+        activeRecapWord = { word: formattedWord, difficulty: cardDifficulty(word), startedAt: Date.now() };
         const descriptionDisplay = document.getElementById('word-description');
         const description = wordDescriptions?.[word]?.description;
         descriptionDisplay.textContent = typeof description === 'string' ? description : '';
@@ -458,6 +462,7 @@ function completeActiveRecapWord(outcome) {
     if (!activeRecapWord) return;
     roundRecap.push({
         word: activeRecapWord.word,
+        difficulty: activeRecapWord.difficulty,
         outcome,
         seconds: Math.max(0, (Date.now() - activeRecapWord.startedAt) / 1000)
     });
@@ -527,7 +532,7 @@ function endGame(playSound = true, saveResult = true) {
     if (saveResult) {
         gameResults.unshift({
             id: `${Date.now()}-${Math.random()}`, guesser: currentGuesser || '—', category: currentCategory,
-            duration: selectedDuration, total: totalGuesses, correct: correctGuesses,
+            duration: selectedDuration, difficulty: selectedDifficulty || undefined, total: totalGuesses, correct: correctGuesses,
             incorrect: incorrectGuesses, skipped: skippedGuesses, date: new Date().toISOString()
         });
         gameResults = gameResults.slice(0, resultsLimit);
@@ -538,34 +543,48 @@ function endGame(playSound = true, saveResult = true) {
     showEndScreen(saveResult);
 }
 
+const historyFilters = [
+    ['filter-guesser', 'guesser', 'Všetci'], ['filter-category', 'category', 'Všetky'],
+    ['filter-duration', 'duration', 'Všetky'], ['filter-difficulty', 'difficulty', 'Všetky']
+];
+
+function resultDifficulty(result) {
+    const level = result.difficulty;
+    return Number.isInteger(level) && level >= 1 && level <= difficultyPatterns.length ? level : 0;
+}
+
+function formatDifficulty(level) {
+    return level ? 'Úroveň ' + level : 'Bez úrovne';
+}
+
+function historyValue(result, key) {
+    return key === 'difficulty' ? resultDifficulty(result) : result[key];
+}
+
 function populateHistoryFilters() {
-    const configs = [
-        ['filter-guesser', 'guesser', 'Všetci'], ['filter-category', 'category', 'Všetky'],
-        ['filter-duration', 'duration', 'Všetky']
-    ];
-    configs.forEach(([id, key, firstLabel]) => {
+    historyFilters.forEach(([id, key, firstLabel]) => {
         const select = document.getElementById(id), prior = select.value;
-        const values = [...new Set(gameResults.map(result => result[key]).filter(value => value !== undefined && value !== null))];
+        const values = [...new Set(gameResults.map(result => historyValue(result, key)).filter(value => value !== undefined && value !== null))];
         values.sort((a, b) => typeof a === 'number' ? a - b : String(a).localeCompare(String(b), 'sk'));
         select.innerHTML = `<option value="">${firstLabel}</option>`;
         values.forEach(value => {
             const option = document.createElement('option'); option.value = String(value);
-            option.textContent = key === 'duration' ? formatDuration(value) : String(value);
+            if (key === 'duration') option.textContent = formatDuration(value);
+            else if (key === 'difficulty') option.textContent = formatDifficulty(value);
+            else option.textContent = String(value);
             select.appendChild(option);
         });
-        select.value = prior;
+        select.value = values.some(value => String(value) === prior) ? prior : '';
     });
 }
 
 function formatDuration(seconds) { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
 
 function filteredResults() {
-    const filters = { guesser: document.getElementById('filter-guesser').value,
-        category: document.getElementById('filter-category').value,
-        duration: document.getElementById('filter-duration').value };
-    return gameResults.filter(result => Object.entries(filters).every(([key, value]) => !value || String(result[key]) === value))
+    const filters = historyFilters.map(([id, key]) => [key, document.getElementById(id).value]);
+    return gameResults.filter(result => filters.every(([key, value]) => !value || String(historyValue(result, key)) === value))
         .sort((a, b) => {
-            const av = a[sortColumn], bv = b[sortColumn];
+            const av = historyValue(a, sortColumn), bv = historyValue(b, sortColumn);
             const order = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av || '').localeCompare(String(bv || ''), 'sk');
             return order * sortDirection;
         });
@@ -580,14 +599,14 @@ function renderHistory() {
     pageResults.forEach(result => {
         const row = document.createElement('tr');
         const values = [result.date ? new Date(result.date).toLocaleString('sk-SK') : '—',
-            result.guesser || '—', result.category || '—', formatDuration(result.duration || 0),
+            result.guesser || '—', result.category || '—', formatDuration(result.duration || 0), formatDifficulty(resultDifficulty(result)),
             result.correct ?? 0, result.incorrect ?? 0, result.skipped ?? 0, result.total ?? 0];
         values.forEach(value => { const cell = document.createElement('td'); cell.textContent = String(value); row.appendChild(cell); });
         tbody.appendChild(row);
     });
     for (let rowIndex = pageResults.length; rowIndex < resultsPerPage; rowIndex++) {
         const row = document.createElement('tr'); row.className = 'history-placeholder';
-        const cell = document.createElement('td'); cell.colSpan = 8; cell.textContent = '\u00a0';
+        const cell = document.createElement('td'); cell.colSpan = 9; cell.textContent = '\u00a0';
         row.appendChild(cell); tbody.appendChild(row);
     }
     document.getElementById('history-empty').hidden = results.length > 0;
@@ -607,7 +626,7 @@ function renderHistory() {
 }
 
 document.getElementById('history-modal').addEventListener('show.bs.modal', () => { currentPage = 1; renderHistory(); });
-['filter-guesser', 'filter-category', 'filter-duration'].forEach(id => document.getElementById(id).addEventListener('change', () => { currentPage = 1; renderHistory(); }));
+historyFilters.forEach(([id]) => document.getElementById(id).addEventListener('change', () => { currentPage = 1; renderHistory(); }));
 document.querySelectorAll('[data-sort]').forEach(button => button.addEventListener('click', () => {
     const field = button.getAttribute('data-sort');
     if (sortColumn === field) sortDirection *= -1; else { sortColumn = field; sortDirection = field === 'date' ? -1 : 1; }
@@ -641,29 +660,31 @@ function showEndScreen(saved = true) {
     rankingContainer.innerHTML = '';
     if (saved && gameResults.length) {
         const result = gameResults[0];
+        const difficulty = resultDifficulty(result);
+        const comparable = gameResults.filter(item => item.duration === result.duration && resultDifficulty(item) === difficulty);
         const scopes = [
             { guesser: 'Všetci', category: result.category,
-                matches: item => item.category === result.category && item.duration === result.duration },
+                matches: item => item.category === result.category },
             { guesser: result.guesser, category: result.category,
-                matches: item => item.category === result.category && item.duration === result.duration && item.guesser === result.guesser },
-            { guesser: 'Všetci', category: 'Všetky kategórie', matches: item => item.duration === result.duration },
+                matches: item => item.category === result.category && item.guesser === result.guesser },
+            { guesser: 'Všetci', category: 'Všetky kategórie', matches: () => true },
             { guesser: result.guesser, category: 'Všetky kategórie',
-                matches: item => item.duration === result.duration && item.guesser === result.guesser }
+                matches: item => item.guesser === result.guesser }
         ];
         const title = document.createElement('h2'); title.className = 'h4'; title.textContent = 'Poradie v uložených výsledkoch';
         rankingContainer.appendChild(title);
         const table = document.createElement('table'); table.className = 'table table-dark table-striped table-sm align-middle';
         const head = document.createElement('thead'), headerRow = document.createElement('tr');
-        ['Hádajúci', 'Kategória', 'Čas', 'Poradie', 'Celkový počet hier'].forEach(label => {
+        ['Hádajúci', 'Kategória', 'Čas', 'Náročnosť', 'Poradie', 'Celkový počet hier'].forEach(label => {
             const cell = document.createElement('th'); cell.scope = 'col'; cell.textContent = label; headerRow.appendChild(cell);
         });
         head.appendChild(headerRow); table.appendChild(head);
         const body = document.createElement('tbody');
         scopes.forEach(scope => {
-            const group = gameResults.filter(scope.matches);
+            const group = comparable.filter(scope.matches);
             const rank = 1 + group.filter(item => item.correct > result.correct).length;
             const row = document.createElement('tr');
-            [scope.guesser, scope.category, formatDuration(result.duration), `${rank}.`, group.length].forEach(value => {
+            [scope.guesser, scope.category, formatDuration(result.duration), formatDifficulty(difficulty), `${rank}.`, group.length].forEach(value => {
                 const cell = document.createElement('td'); cell.textContent = String(value); row.appendChild(cell);
             });
             body.appendChild(row);
@@ -676,7 +697,7 @@ function showEndScreen(saved = true) {
         const row = document.createElement('tr');
         if (item.outcome === 'Správne') row.className = 'recap-correct';
         if (item.outcome === 'Nesprávne') row.className = 'recap-incorrect';
-        [item.word, item.outcome, `${item.seconds.toFixed(1)} s`].forEach(value => {
+        [item.word, item.difficulty, item.outcome, `${item.seconds.toFixed(1)} s`].forEach(value => {
             const cell = document.createElement('td'); cell.textContent = String(value);
             row.appendChild(cell);
         });

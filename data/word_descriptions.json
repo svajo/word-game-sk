@@ -21366,5 +21366,281 @@
   "Formula 1": {
     "description": "Medzinárodný seriál pretekov jednomiestnych automobilov s odkrytými kolesami, v ktorom sa udeľuje titul jazdcom aj konštruktérom.",
     "source": "https://en.wikipedia.org/wiki/Formula_One"
+  },
+  "fosa": {
+    "description": "Madagaskarská šelma s dlhým chvostom, ktorá obratne lezie po stromoch a loví aj lemury.",
+    "source": "https://sdzwildlifeexplorers.org/animals/fossa"
+  },
+  "binturong": {
+    "description": "Ázijská stromová šelma s dlhým chápavým chvostom. Jej pach pripomína pukance.",
+    "source": "https://animals.sandiegozoo.org/animals/binturong"
+  },
+  "gerenuk": {
+    "description": "Východoafrická antilopa s dlhým krkom, ktorá sa pri obhrýzaní lístia dvíha na zadné nohy.",
+    "source": "https://en.wikipedia.org/wiki/Gerenuk"
+  },
+  "vlk hrivnatý": {
+    "description": "Juhoamerická psovitá šelma s červenohnedou srsťou, tmavou hrivou a nápadne dlhými nohami.",
+    "source": "https://nationalzoo.si.edu/animals/maned-wolf"
+  },
+  "quokka": {
+    "description": "Malý austrálsky vačkovec, ktorého zaoblená tvár pôsobí, akoby sa usmieval.",
+    "source": "https://animals.sandiegozoo.org/animals/quokka"
+  },
+  "kakapo": {
+    "description": "Nelietavý nočný papagáj z Nového Zélandu. Samce pri dvorení vydávajú hlboký dunivý zvuk.",
+    "source": "https://www.doc.govt.nz/nature/native-animals/birds/birds-a-z/kakapo/"
+  },
+  "dugong": {
+    "description": "Morský cicavec s vodorovnou chvostovou plutvou, ktorý sa živí najmä morskými trávami.",
+    "source": "https://en.wikipedia.org/wiki/Dugong"
+  },
+  "gaviál": {
+    "description": "Ázijský príbuzný krokodílov s veľmi úzkym dlhým ňufákom prispôsobeným na lov rýb.",
+    "source": "https://sdzwildlifeexplorers.org/animals/gharial"
+  },
+  "hatéria": {
+    "description": "Novozélandský plaz podobný jašterici, ktorý je posledným žijúcim zástupcom svojho radu.",
+    "source": "https://en.wikipedia.org/wiki/Tuatara"
+  },
+  "hoacin": {
+    "description": "Juhoamerický vták, ktorého mláďatá sa pohybujú po konároch aj pomocou pazúrikov na krídlach.",
+    "source": "https://en.wikipedia.org/wiki/Hoatzin"
+  },
+  "šupinavec": {
+    "description": "Cicavec s tvrdými šupinami, ktorý dlhým jazykom zbiera mravce a pri ohrození sa zvinie.",
+    "source": "https://en.wikipedia.org/wiki/Pangolin"
+  },
+  "solenodon": {
+    "description": "Nočný karibský cicavec s dlhým ňufákom, ktorý patrí medzi niekoľko jedovatých cicavcov.",
+    "source": "https://en.wikipedia.org/wiki/Solenodon"
+  },
+  "markhur": {
+    "description": "Divá horská koza zo strednej a južnej Ázie s dlhými špirálovitými rohmi.",
+    "source": "https://en.wikipedia.org/wiki/Markhor"
+  },
+  "saiga": {
+    "description": "Stepná antilopa s nápadne zväčšeným nosom, ktorý pomáha zachytávať prach.",
+    "source": "https://en.wikipedia.org/wiki/Saiga_antelope"
+  },
+  "takin": {
+    "description": "Mohutný horský párnokopytník z Ázie so zahnutými rohmi a širokým, klenutým nosom.",
+    "source": "https://en.wikipedia.org/wiki/Takin"
+  },
+  "babirusa": {
+    "description": "Indonézsky príbuzný prasiat. Samcom vyrastajú horné kly cez kožu na ňufáku a stáčajú sa dozadu.",
+    "source": "https://en.wikipedia.org/wiki/Babirusa"
+  },
+  "dekantér": {
+    "description": "Nádoba so širokým dnom, do ktorej sa prelieva víno, aby sa oddelilo od usadeniny alebo prevzdušnilo.",
+    "source": "https://en.wikipedia.org/wiki/Decanter"
+  },
+  "terina": {
+    "description": "Hlbšia nádoba s pokrievkou, z ktorej sa pri stole naberá a podáva polievka.",
+    "source": "https://en.wikipedia.org/wiki/Tureen"
+  },
+  "mandolína na zeleninu": {
+    "description": "Kuchynské strúhadlo s pevnou čepeľou, ktoré pri posúvaní zeleniny vytvára rovnomerné plátky.",
+    "source": "https://en.wikipedia.org/wiki/Mandoline"
+  },
+  "gofrovačka na vlasy": {
+    "description": "Prístroj s vyhrievanými vrúbkovanými platničkami, ktoré vytvoria vo vlasoch drobné pravidelné vlnky.",
+    "source": "https://en.wikipedia.org/wiki/Hair_crimping"
+  },
+  "perlátor": {
+    "description": "Vložka na konci vodovodného kohútika, ktorá primiešava do prúdu vody vzduch.",
+    "source": "https://en.wikipedia.org/wiki/Faucet_aerator"
+  },
+  "hygrostat": {
+    "description": "Spínač, ktorý podľa nastavenej vlhkosti vzduchu zapne zvlhčovanie alebo odvlhčovanie.",
+    "source": "https://en.wikipedia.org/wiki/Humidistat"
+  },
+  "hygrometer": {
+    "description": "Prístroj, ktorý meria vlhkosť vzduchu napríklad v miestnosti alebo skleníku.",
+    "source": "https://en.wikipedia.org/wiki/Hygrometer"
+  },
+  "rekuperačná jednotka": {
+    "description": "Zariadenie na vetranie, ktoré odoberá teplo z odvádzaného vzduchu a odovzdáva ho čerstvému.",
+    "source": "https://en.wikipedia.org/wiki/Heat_recovery_ventilation"
+  },
+  "expanzná nádoba": {
+    "description": "Súčasť kúrenia, ktorá pri zohrievaní vyrovnáva zmenu objemu vody v uzavretom okruhu.",
+    "source": "https://en.wikipedia.org/wiki/Expansion_tank"
+  },
+  "odvzdušňovací ventil": {
+    "description": "Drobná súčiastka, cez ktorú sa z radiátora vypúšťa zachytený vzduch.",
+    "source": "https://www.worcester-bosch.co.uk/support/troubleshooting/faqs/all-faqs/how-to-bleed-a-radiator"
+  },
+  "prúdový chránič": {
+    "description": "Súčiastka v rozvádzači, ktorá odpojí elektrinu pri zistení úniku prúdu z obvodu.",
+    "source": "https://en.wikipedia.org/wiki/Residual-current_device"
+  },
+  "prepätová ochrana": {
+    "description": "Zariadenie alebo zásuvková lišta, ktorá pomáha chrániť spotrebiče pred krátkou napäťovou špičkou.",
+    "source": "https://en.wikipedia.org/wiki/Surge_protector"
+  },
+  "skúšačka napätia": {
+    "description": "Nástroj, ktorým možno zistiť, či je na kontakte alebo vodiči elektrické napätie.",
+    "source": "https://en.wikipedia.org/wiki/Test_light"
+  },
+  "momentový kľúč": {
+    "description": "Nástroj na uťahovanie skrutiek alebo matíc na vopred určenú hodnotu krútiaceho momentu.",
+    "source": "https://en.wikipedia.org/wiki/Torque_wrench"
+  },
+  "pokosnica": {
+    "description": "Pomôcka s vodiacimi zárezmi, ktorá umožní pílou odrezať lištu pod presným uhlom.",
+    "source": "https://en.wikipedia.org/wiki/Mitre_box"
+  },
+  "posuvné meradlo": {
+    "description": "Nástroj s pohyblivou čeľusťou na presné meranie priemeru, hrúbky alebo vnútornej šírky.",
+    "source": "https://en.wikipedia.org/wiki/Calipers"
+  },
+  "nitovacie kliešte": {
+    "description": "Ručný nástroj na osadenie trhacieho nitu, ktorým sa dajú spojiť napríklad dva plechy.",
+    "source": "https://en.wikipedia.org/wiki/Rivet"
+  },
+  "overlock": {
+    "description": "Typ šijacieho stroja, ktorý obšíva okraj látky a pri tom môže odstrihnúť jej prebytočný okraj.",
+    "source": "https://en.wikipedia.org/wiki/Overlock"
+  },
+  "letterboxing": {
+    "description": "Hľadanie ukrytých schránok podľa indícií. Nález sa zaznamenáva odtlačkom pečiatky do zápisníka.",
+    "source": "https://en.wikipedia.org/wiki/Letterboxing_(hobby)"
+  },
+  "via ferrata": {
+    "description": "Horská cesta s oceľovým lanom, ku ktorému sa turista počas prechodu pripína výstrojom.",
+    "source": "https://en.wikipedia.org/wiki/Via_ferrata"
+  },
+  "bivak": {
+    "description": "Núdzové alebo jednoduché prenocovanie v prírode, napríklad pod skalou či v ochrannom vaku.",
+    "source": "https://en.wikipedia.org/wiki/Bivouac_shelter"
+  },
+  "azimut": {
+    "description": "Uhol meraný od severu v smere hodinových ručičiek. Na mape pomáha určiť smer cesty.",
+    "source": "https://en.wikipedia.org/wiki/Azimuth"
+  },
+  "teleskopické palice": {
+    "description": "Turistické palice z viacerých výsuvných dielov, ktorých dĺžka sa dá prispôsobiť terénu.",
+    "source": "https://en.wikipedia.org/wiki/Trekking_pole"
+  },
+  "skialpové pásy": {
+    "description": "Pásy nalepené naspodok lyží, ktoré pri výstupe bránia kĺzaniu dozadu.",
+    "source": "https://en.wikipedia.org/wiki/Ski_skins"
+  },
+  "packraft": {
+    "description": "Ľahký nafukovací čln, ktorý možno zbaliť do batoha a preniesť cez súš.",
+    "source": "https://en.wikipedia.org/wiki/Packraft"
+  },
+  "slackline": {
+    "description": "Chôdza a balansovanie na pružnom popruhu napnutom medzi dvoma pevnými bodmi.",
+    "source": "https://en.wikipedia.org/wiki/Slacklining"
+  },
+  "skijöring": {
+    "description": "Zimná aktivita, pri ktorej lyžiara ťahá napríklad pes alebo kôň.",
+    "source": "https://en.wikipedia.org/wiki/Skijoring"
+  },
+  "canicross": {
+    "description": "Beh so psom, ktorý je s bežcom spojený pružným vodidlom a postrojom.",
+    "source": "https://en.wikipedia.org/wiki/Canicross"
+  },
+  "Interrail": {
+    "description": "Železničný preukaz, ktorý umožňuje počas zvolených dní cestovať vlakmi vo viacerých európskych krajinách.",
+    "source": "https://www.interrail.eu/en/interrail-passes"
+  },
+  "letenka s otvoreným návratom": {
+    "description": "Cesta lietadlom, pri ktorej dátum spiatočného odletu cestujúci dohodne až neskôr.",
+    "source": "https://www.kiwi.com/stories/what-is-an-open-flight-ticket/"
+  },
+  "open-jaw letenka": {
+    "description": "Spiatočná letenka, pri ktorej sa cestujúci vracia z iného mesta alebo pristane inde, než odkiaľ vyrazil.",
+    "source": "https://www.philippineairlines.com/us/en/faq/multi-city-booking-faq.html"
+  },
+  "metroidvania": {
+    "description": "Žáner videohier s prepojenými oblasťami, do ktorých sa hráč vracia po získaní nových schopností.",
+    "source": "https://en.wikipedia.org/wiki/Metroidvania"
+  },
+  "roguelike": {
+    "description": "Typ hry s náhodne vytváranými úrovňami, kde porážka spravidla znamená začať celú výpravu znova.",
+    "source": "https://en.wikipedia.org/wiki/Roguelike"
+  },
+  "New Game Plus": {
+    "description": "Režim po dohraní videohry, v ktorom sa príbeh začne odznova s časťou získanej výbavy alebo schopností.",
+    "source": "https://en.wikipedia.org/wiki/New_Game_Plus"
+  },
+  "Wingspan": {
+    "description": "Stolová hra, v ktorej hráči lákajú rôzne vtáky do biotopov a zbierajú potravu či vajcia.",
+    "source": "https://stonemaiergames.com/games/wingspan/"
+  },
+  "Terraforming Mars": {
+    "description": "Stolová hra, kde firmy pracujú na oteplení Marsu, vytvorení oceánov a zvýšení obsahu kyslíka.",
+    "source": "https://boardgamegeek.com/boardgame/167791/terraforming-mars"
+  },
+  "Azul": {
+    "description": "Stolová hra, v ktorej hráči vyberajú farebné dlaždice a skladajú z nich vzor na stene.",
+    "source": "https://boardgamegeek.com/boardgame/230802/azul"
+  },
+  "Patchwork": {
+    "description": "Stolová hra pre dvoch, v ktorej hráči skladajú prikrývku z rôzne tvarovaných dielikov a platia gombíkmi.",
+    "source": "https://boardgamegeek.com/boardgame/163412/patchwork"
+  },
+  "Splendor": {
+    "description": "Stolová hra, v ktorej sa za žetóny drahokamov kupujú karty a získava priazeň šľachticov.",
+    "source": "https://boardgamegeek.com/boardgame/148228/splendor"
+  },
+  "7 Wonders Duel": {
+    "description": "Stolová hra pre dvoch, kde si hráči budujú civilizácie, rozvíjajú vedu a súperia o vojenskú prevahu.",
+    "source": "https://boardgamegeek.com/boardgame/173346/7-wonders-duel"
+  },
+  "člnozobec veľký": {
+    "description": "Veľký africký mokraďový vták s mohutným zobákom v tvare topánky, ktorým loví ryby.",
+    "source": "https://en.wikipedia.org/wiki/Shoebill"
+  },
+  "ksukol chvostnatý": {
+    "description": "Nočný madagaskarský primát, ktorý vyťahuje larvy z dreva nápadne dlhým prstom.",
+    "source": "https://en.wikipedia.org/wiki/Aye-aye"
+  },
+  "mravcolev": {
+    "description": "Jeho larva vyhĺbi v piesku malý lievik a na dne čaká na korisť.",
+    "source": "https://www.sopsr.sk/publikacie/ochprsl/OP2_2008.pdf#page=7"
+  },
+  "modlivka zelená": {
+    "description": "Dravý hmyz, ktorý nehybne číha v tráve a korisť bleskovo chytí zahnutými prednými nohami.",
+    "source": "https://www.sopsr.sk/publikacie/ochprsl/OP2_2006.pdf#page=16"
+  },
+  "potočník": {
+    "description": "Larvy mnohých druhov si pod vodou stavajú prenosné schránky z kamienkov alebo kúskov rastlín.",
+    "source": "https://naucnechodniky.eu/wp-content/uploads/2024/10/k_mergancovmu_kamenu_ip2.pdf#page=3"
+  },
+  "lajniak skarabeusovitý": {
+    "description": "Chrobák, ktorý z trusu zvierat vyrába guľôčky a odkotúľa ich preč.",
+    "source": "https://www.devinskakobyla.sk/fauna.html"
+  },
+  "šťúrik obyčajný": {
+    "description": "Má drobné klepietka a pripomína miniatúrneho škorpióna bez chvosta.",
+    "source": "https://nivam.sk/wp-content/uploads/zoologia-zivoc.-sidlisk.pdf#page=7"
+  },
+  "štítovec letný": {
+    "description": "Drobný kôrovec z dočasných mlák. Jeho vajíčka vydržia, aj keď mláka vyschne.",
+    "source": "https://www.fpv.umb.sk/cms/saveDataFilePublic.php?path=_Erngdrn6N3K7MhIemwNvXmTeHAE-9Masg7lJMI3esJ2ptna68L0YvyP4T31shAIMJZZRrn2VDZv7oSuMvLO4jzS2WXQ6otFJgrTOwjHUEJWKC5UFSn7rL-L0rbdxhHJ&uid=vfranc#page=92"
+  },
+  "škľabka veľká": {
+    "description": "Veľký sladkovodný lastúrnik, do ktorého kladie ikry drobná ryba zvaná lopatka dúhová.",
+    "source": "https://www.slovenskyrybar.sk/magazin/8-2010/makkyse-sladkovodnych-ekosystemov"
+  },
+  "mihuľa potočná": {
+    "description": "Pripomína malého úhora, ale namiesto čeľustí má okrúhly ústny otvor.",
+    "source": "https://unibook.upjs.sk/img/cms/2019/pf/uvod-do-porovnavacej-morfologie-zivocichov.pdf"
+  },
+  "kunka červenobruchá": {
+    "description": "Drobná žaba z nížinných mokradí s nápadnými červenými až oranžovými škvrnami na bruchu.",
+    "source": "https://chkocerovavrchovina.sopsr.sk/wp-content/uploads/2025/08/PS-o-PR-Dalovsky-mociar.pdf#page=12"
+  },
+  "krakľa belasá": {
+    "description": "Vták s výraznými modrými odtieňmi na hlave a krídlach, ktorý vyhľadáva otvorenú krajinu so starými stromami.",
+    "source": "https://chkocerovavrchovina.sopsr.sk/pribeh-svetlianskej-ceriny-a-50-rokov-jej-ochrany/"
+  },
+  "fenek berberský": {
+    "description": "Drobná púštna líška s ušami, ktoré sú v pomere k telu nezvyčajne veľké.",
+    "source": "https://www.truni.sk/sites/default/files/uk/f000094_-_zmenseny.pdf#page=14"
   }
 }
